@@ -1,0 +1,83 @@
+# Lead Watcher config — edit freely, no code changes or restart needed.
+
+min_score: 3   # a post needs this many points to alert you
+
+# points each tier is worth
+weights:
+  strong: 3
+  weak: 1
+  negative: -5
+
+keywords:
+  # clear "I want to hire someone" phrases
+  strong:
+    - looking for a developer
+    - looking for a programmer
+    - looking for web developer
+    - need a developer
+    - need a programmer
+    - need a website
+    - need a system
+    - hiring a developer
+    - hiring a programmer
+    - naghahanap ng programmer
+    - naghahanap ng developer
+    - pagawa ng website
+    - pagawa ng system
+    - pagawa ng app
+    - pagawa ng docu
+    - lf dev
+    - lf developer
+    - lf programmer
+    - lf thesis developer
+    - lf thesis programmer
+    - lf capstone developer
+    - lf capstone programmer
+    - lf gagawa system
+    - lf mobile app developer
+    - lf website developer
+    - lf mobile developer
+
+  # context words that make a match more likely
+  weak:
+    - inventory system
+    - pos system
+    - booking system
+    - ordering system
+    - website
+    - mobile app
+    - budget
+    - philippines
+    - commission
+  # people advertising their own services, not clients
+  negative:
+    - "[for hire]"
+    - i am a developer
+    - offering my services
+    - accepting commissions
+    - dm me for your
+    - for hire
+
+sources:
+  f5bot_email:
+    enabled: true
+    imap_host: imap.gmail.com
+    folder: INBOX
+    sender_contains: f5bot   # check the "From" of your first F5Bot email
+    lookback_days: 2         # re-reads this many days; dedupe skips old posts
+
+  threads:
+    enabled: false           # turn on once you have a Threads access token
+    queries:
+      - looking for developer
+      - need a programmer
+      - pagawa ng website
+      - pagawa ng system
+      - lf developer
+      - lf programmer
+      - lf gagawa system
+      - lf system
+      - lf capstone developer
+      - lf capstone programmer
+      - lf thesis developer
+      - lf thesis programmer
