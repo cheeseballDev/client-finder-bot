@@ -9,6 +9,7 @@ import datetime
 import email
 import imaplib
 import os
+from urllib.parse import parse_qs, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -24,19 +25,31 @@ def _email_html(msg):
     return ""
 
 
+def unwrap_link(href):
+    """F5Bot wraps every link in a tracking redirect:
+        https://f5bot.com/url?u=<encoded real URL>&i=...&h=...
+    Return the real URL inside it (or the href unchanged if not wrapped)."""
+    parsed = urlparse(href)
+    if parsed.netloc.endswith("f5bot.com") and parsed.path.startswith("/url"):
+        real = parse_qs(parsed.query).get("u")
+        if real:
+            return real[0]   # parse_qs already URL-decodes it
+    return href
+
+
 def parse_html(html):
-    """Grab every reddit.com/r/... link plus the text of its block.
+    """Grab every Reddit post/comment link plus the text of its block.
     If F5Bot changes its email layout, adjust here."""
     soup = BeautifulSoup(html, "html.parser")
     posts = []
     for a in soup.find_all("a", href=True):
-        href = a["href"]
+        href = unwrap_link(a["href"])
         if "reddit.com/r/" not in href:
             continue
         title = a.get_text(" ", strip=True)
         block = a.find_parent(["p", "div", "td", "li"]) or a.parent
         snippet = block.get_text(" ", strip=True) if block else ""
-        url = href.split("?")[0]
+        url = href.split("?")[0]   # drop ?context=3 etc. so dedupe is stable
         posts.append(Post("reddit", url, title, snippet[:600], url))
     return posts
 
