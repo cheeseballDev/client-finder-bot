@@ -42,15 +42,20 @@ def lead_embed(lead):
     embed.add_field(name="Source", value=f"{p.source}{who}", inline=True)
     embed.add_field(name="Score", value=str(lead.score), inline=True)
     embed.add_field(name="Matched", value=", ".join(lead.matched)[:1024] or "-", inline=False)
+    if p.url:
+        embed.add_field(name="Link", value=p.url[:1024], inline=False)
     return embed
 
 
 class LeadView(discord.ui.View):
     """Buttons under each lead. Fixed custom_ids + timeout=None keep them
-    working after the bot restarts (registered again in setup_hook)."""
+    working after the bot restarts (registered again in setup_hook).
+    The "Open post" link button needs no custom_id, so it stays persistent."""
 
-    def __init__(self):
+    def __init__(self, url=None):
         super().__init__(timeout=None)
+        if url:
+            self.add_item(discord.ui.Button(label="Open post", style=discord.ButtonStyle.link, url=url))
 
     async def _set_status(self, interaction, status, color, label):
         interaction.client.db.set_status(interaction.message.id, status)
@@ -108,7 +113,7 @@ class LeadBot(discord.Client):
             channel = self.get_channel(CHANNEL_ID) or await self.fetch_channel(CHANNEL_ID)
 
             for lead in leads:
-                msg = await channel.send(embed=lead_embed(lead), view=LeadView())
+                msg = await channel.send(embed=lead_embed(lead), view=LeadView(lead.post.url))
                 self.db.record(lead.post, lead.score, message_id=msg.id)
 
             print(f"Checked {len(posts)} posts, posted {len(leads)} leads.", flush=True)
